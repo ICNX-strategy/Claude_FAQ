@@ -155,6 +155,15 @@
   .fb-note{margin:-4px 0 12px;font-size:12.5px;color:var(--ink-faint)}
   .fb-selbtn{position:fixed;z-index:70;border:1px solid var(--accent);background:var(--accent);color:#fff;border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.25)}
   :root[data-theme="dark"] .fb-selbtn{color:#0c1211}
+  .inb-item{border:1px solid var(--line);border-radius:9px;padding:10px 12px;margin:0 0 9px;background:var(--surface)}
+  .inb-item.new{border-color:var(--accent)}
+  .inb-meta{font-size:12px;color:var(--ink-faint);margin-bottom:6px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+  .inb-q{font-size:12.5px;color:var(--ink-soft);margin-bottom:5px}
+  .inb-frag{background:var(--surface-2);border-left:3px solid var(--accent);border-radius:6px;padding:6px 9px;font-size:13px;color:var(--ink-soft);margin-bottom:6px;white-space:pre-wrap}
+  .inb-msg{font-size:14px;white-space:pre-wrap;color:var(--ink)}
+  .inb-del{border:1px solid var(--line-strong);background:transparent;color:var(--ink-soft);border-radius:7px;padding:2px 9px;font:inherit;font-size:12px;cursor:pointer}
+  .inb-del:hover{border-color:var(--flag);color:var(--flag)}
+  .inb-new{color:var(--accent);font-weight:700;margin-right:6px}
   .fb-status{min-height:20px;font-size:13px;margin-bottom:10px;color:var(--ink-soft)}
   .fb-status.ok{color:var(--accent)}.fb-status.err{color:#e5484d}
   .ttl-ctrls{flex-wrap:wrap}.ttl-ctrls .theme-btn{white-space:nowrap}
@@ -179,7 +188,7 @@
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="ttl"><h1>FAQ — работа в Claude</h1><div class="ttl-ctrls"><button class="theme-btn fb-btn" id="fbBtn">Обратная связь</button><button class="theme-btn" id="expandAllBtn">Развернуть все</button><button class="theme-btn" id="collapseAllBtn">Свернуть все</button><button class="theme-btn theme-icon" id="themeBtn" title="Тема: системная"></button></div></div>
+  <div class="ttl"><h1>FAQ — работа в Claude</h1><div class="ttl-ctrls"><button class="theme-btn fb-btn" id="fbBtn">Обратная связь</button><button class="theme-btn fb-btn" id="inboxBtn" hidden>Входящие</button><button class="theme-btn" id="expandAllBtn">Развернуть все</button><button class="theme-btn" id="collapseAllBtn">Свернуть все</button><button class="theme-btn theme-icon" id="themeBtn" title="Тема: системная"></button></div></div>
   <div class="searchbox" id="sb"><input id="search" type="text" placeholder="Поиск по вопросам и ответам…" autocomplete="off"><button class="clr" id="clr">✕</button></div>
 </div></header>
 
@@ -1150,7 +1159,7 @@ function toggleNode(node){
   node.classList.add('open');                                 // один уровень — накапливаем
 }
 function autoGrow(ta){if(!ta)return;ta.style.height='auto';ta.style.height=(ta.scrollHeight+2)+'px';}
-function askConfirm(msg,onYes){let ov=document.getElementById('confirmOv');if(!ov){ov=document.createElement('div');ov.id='confirmOv';ov.className='modal';ov.innerHTML='<div class="confirm-box"><div class="confirm-msg"></div><div class="confirm-btns"><button class="btn-sec" data-cf="no">Отмена</button><button class="btn-build" data-cf="yes">Сбросить</button></div></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(e.target===ov){ov.classList.remove('on');return;}if(!b)return;ov.classList.remove('on');if(b.dataset.cf==='yes'&&ov._cb)ov._cb();});}ov.querySelector('.confirm-msg').textContent=msg;ov._cb=onYes;ov.classList.add('on');}
+function askConfirm(msg,onYes,yesLabel){let ov=document.getElementById('confirmOv');if(!ov){ov=document.createElement('div');ov.id='confirmOv';ov.className='modal';ov.innerHTML='<div class="confirm-box"><div class="confirm-msg"></div><div class="confirm-btns"><button class="btn-sec" data-cf="no">Отмена</button><button class="btn-build" data-cf="yes">Сбросить</button></div></div>';document.body.appendChild(ov);ov.addEventListener('click',e=>{const b=e.target.closest('[data-cf]');if(e.target===ov){ov.classList.remove('on');return;}if(!b)return;ov.classList.remove('on');if(b.dataset.cf==='yes'&&ov._cb)ov._cb();});}ov.querySelector('.confirm-msg').textContent=msg;ov.querySelector('[data-cf="yes"]').textContent=yesLabel||'Сбросить';ov._cb=onYes;ov.classList.add('on');}
 function revealAnchor(card,id){ // вложенная ссылка: открыть элемент/вкладку внутри вопроса и подсветить
   const a=document.getElementById(id); if(!a||!card.contains(a))return false;
   const chain=[];let n=a;while(n&&n!==card){chain.unshift(n);n=n.parentElement;}
@@ -1426,7 +1435,7 @@ const FORMSPREE_URL='https://formspree.io/f/mqpqpjbv'; // адрес формы 
   const FB={fragment:'',question:''};
   const inArtifact=()=>!!(window.claude&&typeof window.claude.use==='function');
   let dbP=null;
-  const getDb=()=>{if(!inArtifact())return Promise.resolve(null);if(!dbP)dbP=(async()=>{try{const db=await window.claude.use('db');const u=await window.claude.use('user');const id=u?await u.id():null;return db&&id?{db,id}:null;}catch(e){return null;}})();return dbP;};
+  const getDb=()=>{if(!inArtifact())return Promise.resolve(null);if(!dbP)dbP=(async()=>{try{const db=await window.claude.use('db');const u=await window.claude.use('user');const id=u?await u.id():null;return db&&id?{db,id,user:u}:null;}catch(e){return null;}})();return dbP;};
   const setSt=(t,c)=>{st.textContent=t;st.className='fb-status'+(c?' '+c:'');};
   const qLabel=n=>{const c=n&&n.closest&&n.closest('.qcard');if(!c)return '';const num=c.querySelector('.qnum'),t=c.querySelector('.qtext');return 'в.'+(num?num.textContent.trim():'')+' · '+(t?t.textContent.trim():'');};
   const renderCtx=()=>{ctx.textContent='';if(!FB.fragment){ctx.hidden=true;return;}const b=document.createElement('b');b.textContent='Фрагмент'+(FB.question?' ('+FB.question+')':'')+':';ctx.append(b,document.createTextNode('\n«'+FB.fragment+'»'));ctx.hidden=false;};
@@ -1493,6 +1502,44 @@ const FORMSPREE_URL='https://formspree.io/f/mqpqpjbv'; // адрес формы 
     },250);});
     selBtn.addEventListener('click',()=>{if(cur)open(cur.text,cur.q);});
   }
+  /* «Входящие» — только для владельца FAQ, только в артефакте/приложении */
+  const inboxBtn=document.getElementById('inboxBtn');
+  const SEEN_KEY='faq-inbox-seen';
+  const getSeen=()=>{try{return localStorage.getItem(SEEN_KEY)||'';}catch(e){return '';}};
+  const setSeen=v=>{try{localStorage.setItem(SEEN_KEY,v);}catch(e){}};
+  const loadAll=async c=>{const out=[];const ms=await c.db.collection('feedback').get();for(const d of ms.docs){const it=await c.db.collection('feedback/'+d.id+'/items').get();it.docs.forEach(x=>{const v=x.data()||{};out.push({uid:d.id,id:x.id,message:String(v.message||''),name:String(v.name||''),fragment:String(v.fragment||''),question:String(v.question||''),createdAt:String(v.createdAt||'')});});}out.sort((a,b)=>b.createdAt.localeCompare(a.createdAt));return out;};
+  const setCount=items=>{const s=getSeen();const n=items.filter(x=>x.createdAt>s).length;inboxBtn.textContent='Входящие'+(n?' ('+n+')':'');};
+  const fmt=t=>{try{return new Date(t).toLocaleString('ru-RU',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});}catch(e){return t;}};
+  const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e;};
+  let ctxC=null;
+  const openInbox=async()=>{
+    const c=ctxC;if(!c)return;
+    const body=document.getElementById('modalBody');document.getElementById('modalTitle').textContent='Входящие: обратная связь';
+    body.textContent='Загружаем…';document.getElementById('modal').classList.add('on');
+    let items;try{items=await loadAll(c);}catch(e){body.textContent='Не удалось загрузить сообщения. Попробуйте ещё раз позже.';return;}
+    const seen=getSeen();
+    let names={};try{if(c.user.profiles){const ps=await c.user.profiles([...new Set(items.map(x=>x.uid))]);for(const k in ps)names[k]=(ps[k]&&ps[k].name)||'';}}catch(e){}
+    body.textContent='';
+    if(!items.length){body.appendChild(el('p','fb-hint','Сообщений пока нет.'));}
+    items.forEach(x=>{
+      const card=el('div','inb-item'+(x.createdAt>seen?' new':''));
+      const meta=el('div','inb-meta');const left=el('span');
+      if(x.createdAt>seen)left.appendChild(el('span','inb-new','Новое'));
+      left.appendChild(document.createTextNode(fmt(x.createdAt)+' · '+(x.name||names[x.uid]||'Без имени')));
+      const del=el('button','inb-del','Удалить');del.type='button';
+      del.addEventListener('click',()=>askConfirm('Удалить это сообщение? Восстановить его будет нельзя.',async()=>{try{await c.db.doc('feedback/'+x.uid+'/items/'+x.id).delete();card.remove();}catch(e){alertBox('Не удалось удалить сообщение.');}},'Удалить'));
+      meta.append(left,del);card.appendChild(meta);
+      if(x.question)card.appendChild(el('div','inb-q',x.question));
+      if(x.fragment)card.appendChild(el('div','inb-frag','«'+x.fragment+'»'));
+      if(x.message)card.appendChild(el('div','inb-msg',x.message));
+      body.appendChild(card);
+    });
+    if(items.length)setSeen(items[0].createdAt);
+    setCount(items);
+  };
+  const alertBox=t=>{const s=document.getElementById('modalBody');s.prepend(el('p','fb-status err',t));};
+  inboxBtn.addEventListener('click',openInbox);
+  if(inArtifact()){(async()=>{const c=await getDb();if(!c||!c.user)return;let owner=false;try{owner=await c.user.isOwner();}catch(e){}if(!owner)return;ctxC=c;inboxBtn.hidden=false;try{setCount(await loadAll(c));}catch(e){}})();}
 })();
 </script>
 </body>
