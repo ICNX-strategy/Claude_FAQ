@@ -184,11 +184,12 @@
   .shot-ph{width:100%;min-height:260px;border:2px dashed var(--line-strong);border-radius:10px;display:grid;place-items:center;text-align:center;color:var(--ink-faint);font-size:13px;background:var(--surface-2);padding:24px}
   .shot-cap{font-size:12.5px;color:var(--ink-soft);margin-top:10px}
   @media (max-width:560px){.cb-copy{display:none}.codeblock{padding-right:12px}}
+  .st-tbl{width:100%;border-collapse:collapse;font-size:14px;margin-top:10px}.st-tbl th,.st-tbl td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line)}.st-tbl th{font-weight:600;color:var(--ink-soft)}.st-tbl td:nth-child(n+2),.st-tbl th:nth-child(n+2){text-align:right}.st-month td{font-weight:600;background:var(--surface-2)}
 </style>
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="ttl"><h1>FAQ — работа в Claude</h1><div class="ttl-ctrls"><button class="theme-btn fb-btn" id="fbBtn">Обратная связь</button><button class="theme-btn fb-btn" id="inboxBtn" hidden>Входящие</button><button class="theme-btn" id="expandAllBtn">Развернуть все</button><button class="theme-btn" id="collapseAllBtn">Свернуть все</button><button class="theme-btn theme-icon" id="themeBtn" title="Тема: системная"></button></div></div>
+  <div class="ttl"><h1>FAQ — работа в Claude</h1><div class="ttl-ctrls"><button class="theme-btn fb-btn" id="fbBtn">Обратная связь</button><button class="theme-btn fb-btn" id="inboxBtn" hidden>Входящие</button><button class="theme-btn fb-btn" id="statsBtn" hidden>Статистика</button><button class="theme-btn" id="expandAllBtn">Развернуть все</button><button class="theme-btn" id="collapseAllBtn">Свернуть все</button><button class="theme-btn theme-icon" id="themeBtn" title="Тема: системная"></button></div></div>
   <div class="searchbox" id="sb"><input id="search" type="text" placeholder="Поиск по вопросам и ответам…" autocomplete="off"><button class="clr" id="clr">✕</button></div>
 </div></header>
 
@@ -1539,7 +1540,49 @@ const FORMSPREE_URL='https://formspree.io/f/mqpqpjbv'; // адрес формы 
   };
   const alertBox=t=>{const s=document.getElementById('modalBody');s.prepend(el('p','fb-status err',t));};
   inboxBtn.addEventListener('click',openInbox);
-  if(inArtifact()){(async()=>{const c=await getDb();if(!c||!c.user)return;let owner=false;try{owner=await c.user.isOwner();}catch(e){}if(!owner)return;ctxC=c;inboxBtn.hidden=false;try{setCount(await loadAll(c));}catch(e){}})();}
+  /* Статистика открытий (анонимно): stats/<ГГГГ-ММ> {days:{ДД:{o:открытий,d:[id устройств]}}}; открытия владельца не считаются; повтор с того же устройства в течение 30 минут — не новый визит */
+  const statsBtn=document.getElementById('statsBtn');
+  const pad=n=>String(n).padStart(2,'0');
+  const lsGet=k=>{try{return localStorage.getItem(k);}catch(e){return null;}};
+  const lsSet=(k,v)=>{try{localStorage.setItem(k,v);}catch(e){}};
+  const countVisit=async c=>{
+    const now=Date.now(),last=+(lsGet('faq-visit-last')||0);
+    if(now-last<30*60*1000)return;
+    let dev=lsGet('faq-dev');if(!dev){dev=Math.random().toString(36).slice(2,10);lsSet('faq-dev',dev);}
+    const d=new Date(),ym=d.getFullYear()+'-'+pad(d.getMonth()+1),dd=pad(d.getDate());
+    const ref=c.db.doc('stats/'+ym);
+    const snap=await withTimeout(ref.get(),20000);
+    if(snap.metadata&&snap.metadata.fromCache)return;
+    const cur=snap.exists?(snap.data()||{}):{};
+    const days=JSON.parse(JSON.stringify(cur.days||{}));
+    const day=days[dd]||{o:0,d:[]};
+    day.o=(+day.o||0)+1;if(!Array.isArray(day.d))day.d=[];if(!day.d.includes(dev))day.d.push(dev);
+    days[dd]=day;
+    await withTimeout(ref.set({days}),20000);
+    lsSet('faq-visit-last',String(now));
+  };
+  const openStats=async()=>{
+    const c=ctxC;if(!c)return;
+    const body=document.getElementById('modalBody');document.getElementById('modalTitle').textContent='Статистика открытий FAQ';
+    body.textContent='Загружаем…';document.getElementById('modal').classList.add('on');
+    let months;try{const qs=await withTimeout(c.db.collection('stats').get(),20000);months=qs.docs.map(x=>({ym:x.id,days:(x.data()||{}).days||{}}));}catch(e){body.textContent='Не удалось загрузить статистику. Попробуйте ещё раз позже.';return;}
+    months.sort((a,b)=>b.ym.localeCompare(a.ym));
+    body.textContent='';
+    body.appendChild(el('p','fb-hint','Считаются открытия FAQ в Claude и в установленном приложении, без ваших. Повторное открытие с того же устройства в течение 30 минут не считается. Имена не сохраняются; «устройства» — сколько разных браузеров или приложений открывали FAQ. Открытия сайта здесь не учитываются.'));
+    if(!months.length){body.appendChild(el('p','fb-hint','Открытий пока нет.'));return;}
+    const tbl=el('table','st-tbl');const hr=el('tr');['Период','Открытий','Устройств'].forEach(h=>hr.appendChild(el('th',null,h)));tbl.appendChild(hr);
+    const row=(label,o,dv,cls)=>{const tr=el('tr',cls||null);tr.append(el('td',null,label),el('td',null,String(o)),el('td',null,String(dv)));tbl.appendChild(tr);};
+    const MN=['январь','февраль','март','апрель','май','июнь','июль','август','сентябрь','октябрь','ноябрь','декабрь'];
+    months.forEach(m=>{
+      const keys=Object.keys(m.days).sort().reverse();let o=0;const all=new Set();
+      keys.forEach(k=>{const v=m.days[k]||{};o+=(+v.o||0);(Array.isArray(v.d)?v.d:[]).forEach(x=>all.add(String(x)));});
+      const [y,mm]=m.ym.split('-');row((MN[(+mm||1)-1]||mm)+' '+y,o,all.size,'st-month');
+      keys.forEach(k=>{const v=m.days[k]||{};row(k+'.'+mm+'.'+y,+v.o||0,Array.isArray(v.d)?v.d.length:0);});
+    });
+    body.appendChild(tbl);
+  };
+  statsBtn.addEventListener('click',openStats);
+  if(inArtifact()){(async()=>{const c=await getDb();if(!c||!c.user)return;let owner=false;try{owner=await c.user.isOwner();}catch(e){}if(!owner){try{await countVisit(c);}catch(e){}return;}ctxC=c;inboxBtn.hidden=false;statsBtn.hidden=false;try{setCount(await loadAll(c));}catch(e){}})();}
 })();
 </script>
 </body>
