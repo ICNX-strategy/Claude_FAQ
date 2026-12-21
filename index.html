@@ -581,11 +581,10 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 Если по задаче возможны разные трактовки, от которых результат существенно изменится, - сначала спроси. Мелкие решения принимай сам и перечисли допущения.
-Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbrief">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbrief">Сбросить промпт</button></div><p><b>4. Проверить бриф.</b> Загрузите готовый бриф и попросите Claude проверить, хватит ли запрошенных данных для задачи. Свой бриф проверяйте в чате задачи. Бриф, который подготовил Claude, лучше проверить в новом чате проекта, чтобы Claude посмотрел на него свежим взглядом, а не соглашался с собственными решениями. Чтобы не описывать задачу заново, сначала попросите Claude в чате задачи собрать промпт проверки: он сам впишет в него всё, что известно о задаче. Ответьте на вопросы Claude, внесите правки и передайте аналитику финальную версию.</p><p>Промпт проверки:</p><textarea class="prompt-ta" id="q6-aggbriefcheck">Проверь бриф на выгрузку агрегированных данных перед отправкой аналитику: хватит ли запрошенных данных, чтобы выполнить задачу. Сам бриф пока не переписывай.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbrief">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbrief">Сбросить промпт</button></div><p><b>4. Проверить бриф.</b> Загрузите готовый бриф и попросите Claude проверить, хватит ли запрошенных данных для задачи. Свой бриф проверяйте в чате задачи. Бриф, который подготовил Claude, лучше проверить в новом чате проекта, чтобы Claude посмотрел на него свежим взглядом, а не соглашался с собственными решениями. Чтобы не описывать задачу заново, сначала попросите Claude в чате задачи собрать промпт проверки: он сам впишет в него всё, что известно о задаче. Ответьте на вопросы Claude, внесите правки и передайте аналитику финальную версию.</p><div class="subtabs"><button class="os-tab on" data-bc="own">Бриф стратега</button><button class="os-tab" data-bc="claude">Бриф Claude</button></div><div class="subpanel on" data-bc-panel="own"><p>Отправьте промпт в чате задачи и приложите файл брифа.</p><textarea class="prompt-ta" id="q6-aggbriefcheck">Проверь бриф на выгрузку агрегированных данных перед отправкой аналитику: хватит ли запрошенных данных, чтобы выполнить задачу. Сам бриф пока не переписывай.
 
 ВВОДНАЯ ИНФОРМАЦИЯ:
 - Бриф на выгрузку приложен к сообщению
-- Задача, под которую нужны данные (заполняется при проверке в новом чате):
 - Дополнительная информация:
 
 ДЕЙСТВУЙ ПО ШАГАМ:
@@ -598,7 +597,7 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 Если есть уточняющие вопросы - задай их и приступай к задаче только после моих ответов.
-Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbriefcheck">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbriefcheck">Сбросить промпт</button></div><p>Промпт сборки проверки для нового чата — отправьте его в чате задачи. Кнопка «Скопировать промпт» сама добавит в его конец промпт проверки:</p><textarea class="prompt-ta" id="q6-aggbriefprep">Подготовь промпт для проверки брифа на выгрузку в новом чате проекта. Новый чат не видит эту переписку, поэтому промпт должен быть понятен без неё.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbriefcheck">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbriefcheck">Сбросить промпт</button></div></div><div class="subpanel" data-bc-panel="claude"><p>Отправьте промпт в чате задачи. Claude соберёт промпт проверки с описанием задачи: скопируйте его, вставьте в новый чат проекта и приложите файл брифа.</p><textarea class="prompt-ta" id="q6-aggbriefprep">Подготовь промпт для проверки брифа на выгрузку в новом чате проекта. Новый чат не видит эту переписку, поэтому промпт должен быть понятен без неё.
 
 ДЕЙСТВУЙ ПО ШАГАМ:
 - Возьми за основу промпт проверки брифа из FAQ (ниже).
@@ -610,7 +609,25 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 
-ПРОМПТ ПРОВЕРКИ:</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbriefprep" data-append="q6-aggbriefcheck">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbriefprep">Сбросить промпт</button></div><p id="a11-agg-check"><b>5. Проверить полученные данные.</b> Загрузите полученные агрегированные данные в чат проекта (<a class="xref" data-goto="9" data-anchor="a9-attach">вопрос 9</a>) и попросите Claude проверить качество данных:</p><textarea class="prompt-ta" id="q6-aggcheck">Проверь качество загруженных агрегированных данных перед анализом. Сам анализ пока не делай.
+ПРОМПТ ПРОВЕРКИ:
+Проверь бриф на выгрузку агрегированных данных перед отправкой аналитику: хватит ли запрошенных данных, чтобы выполнить задачу. Сам бриф пока не переписывай.
+
+ВВОДНАЯ ИНФОРМАЦИЯ:
+- Бриф на выгрузку приложен к сообщению
+- Задача, под которую нужны данные:
+- Дополнительная информация:
+
+ДЕЙСТВУЙ ПО ШАГАМ:
+- Сверь бриф с задачей и материалами проекта: хватит ли запрошенных метрик, срезов, периодов и сегментов, чтобы решить задачу, чего не хватает, что лишнее.
+- Проверь каждую таблицу: однозначно ли названы поля, указаны ли единицы измерения, понятно ли, как считаются метрики (OR, CR и т.п.).
+- Проверь, что параметры выгрузки (период, сегменты, типы коммуникаций) прописаны для каждой таблицы или листа.
+- Проверь, что в брифе есть требования к выгрузке: сегменты меньше 100 человек (уникальных ID) объединены или исключены, без объединённых ячеек и промежуточных итогов, числа и даты в своём формате, формат .xlsx.
+- Найди формулировки, которые аналитик может понять по-разному.
+- Итог: комментарии по таблицам (таблица - замечание - что предлагаешь) и отдельно список вопросов ко мне.
+
+Не выдумывай факты.
+Если есть уточняющие вопросы - задай их и приступай к задаче только после моих ответов.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-aggbriefprep">Скопировать промпт</button><button class="btn-sec" data-reset="q6-aggbriefprep">Сбросить промпт</button></div></div><p id="a11-agg-check"><b>5. Проверить полученные данные.</b> Загрузите полученные агрегированные данные в чат проекта (<a class="xref" data-goto="9" data-anchor="a9-attach">вопрос 9</a>) и попросите Claude проверить качество данных:</p><textarea class="prompt-ta" id="q6-aggcheck">Проверь качество загруженных агрегированных данных перед анализом. Сам анализ пока не делай.
 
 ВВОДНАЯ ИНФОРМАЦИЯ:
 - Выгруженные данные приложены к сообщению
@@ -700,11 +717,10 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 Если по задаче возможны разные трактовки, от которых результат существенно изменится, - сначала спроси. Мелкие решения принимай сам и перечисли допущения.
-Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbriefdraft">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbriefdraft">Сбросить промпт</button></div><p><b>4. Проверить бриф.</b> Загрузите готовый бриф и попросите Claude проверить, хватит ли запрошенных данных для задачи. Свой бриф проверяйте в чате задачи. Бриф, который подготовил Claude, лучше проверить в новом чате проекта, чтобы Claude посмотрел на него свежим взглядом, а не соглашался с собственными решениями. Чтобы не описывать задачу заново, сначала попросите Claude в чате задачи собрать промпт проверки: он сам впишет в него всё, что известно о задаче.</p><p>Промпт проверки:</p><textarea class="prompt-ta" id="q6-detbrief">Проверь бриф на выгрузку детализированных данных перед отправкой аналитику. Сам бриф пока не переписывай.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbriefdraft">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbriefdraft">Сбросить промпт</button></div><p><b>4. Проверить бриф.</b> Загрузите готовый бриф и попросите Claude проверить, хватит ли запрошенных данных для задачи. Свой бриф проверяйте в чате задачи. Бриф, который подготовил Claude, лучше проверить в новом чате проекта, чтобы Claude посмотрел на него свежим взглядом, а не соглашался с собственными решениями. Чтобы не описывать задачу заново, сначала попросите Claude в чате задачи собрать промпт проверки: он сам впишет в него всё, что известно о задаче.</p><div class="subtabs"><button class="os-tab on" data-bc="own">Бриф стратега</button><button class="os-tab" data-bc="claude">Бриф Claude</button></div><div class="subpanel on" data-bc-panel="own"><p>Отправьте промпт в чате задачи и приложите файл брифа.</p><textarea class="prompt-ta" id="q6-detbrief">Проверь бриф на выгрузку детализированных данных перед отправкой аналитику. Сам бриф пока не переписывай.
 
 ВВОДНАЯ ИНФОРМАЦИЯ:
 - Бриф на выгрузку приложен к сообщению
-- Задача, под которую нужны данные (заполняется при проверке в новом чате):
 - Дополнительная информация:
 
 ДЕЙСТВУЙ ПО ШАГАМ:
@@ -720,7 +736,7 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 Если есть уточняющие вопросы - задай их и приступай к задаче только после моих ответов.
-Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbrief">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbrief">Сбросить промпт</button></div><p>Промпт сборки проверки для нового чата — отправьте его в чате задачи. Кнопка «Скопировать промпт» сама добавит в его конец промпт проверки:</p><textarea class="prompt-ta" id="q6-detbriefprep">Подготовь промпт для проверки брифа на выгрузку в новом чате проекта. Новый чат не видит эту переписку, поэтому промпт должен быть понятен без неё.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbrief">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbrief">Сбросить промпт</button></div></div><div class="subpanel" data-bc-panel="claude"><p>Отправьте промпт в чате задачи. Claude соберёт промпт проверки с описанием задачи: скопируйте его, вставьте в новый чат проекта и приложите файл брифа.</p><textarea class="prompt-ta" id="q6-detbriefprep">Подготовь промпт для проверки брифа на выгрузку в новом чате проекта. Новый чат не видит эту переписку, поэтому промпт должен быть понятен без неё.
 
 ДЕЙСТВУЙ ПО ШАГАМ:
 - Возьми за основу промпт проверки брифа из FAQ (ниже).
@@ -732,7 +748,28 @@ const SECTIONS=[{name:"",items:[
 
 Не выдумывай факты.
 
-ПРОМПТ ПРОВЕРКИ:</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbriefprep" data-append="q6-detbrief">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbriefprep">Сбросить промпт</button></div><p><b>5. Финализировать бриф.</b> Ответьте на вопросы Claude, по возможности. При необходимости внесите правки в соответствии с его предложениями. После этого добавьте в чат финальную версию брифа, которая будет передана аналитику в работу.</p><p><b>6. Забрифовать аналитика.</b> Передайте аналитику бриф на выгрузку, проговорите все аспекты файла. Отдельно сделайте акцент на том, что тип каждого поля должен соответствовать брифу, а названия полей менять нельзя.</p><p><b>7. Проверить полученные данные.</b> Сохраните полученную выгрузку на своём компьютере в отдельную папку — не в ту, к которой у Claude есть доступ. Детализированную выгрузку в чат загружать нельзя. Попросите Claude написать проверочный скрипт на основании выгруженного отдельно набора полей:</p><textarea class="prompt-ta" id="q6-detcheck">Напиши Python-скрипт для проверки детализированной выгрузки. Саму выгрузку ты не видишь и не открываешь: я запущу скрипт у себя и загружу в чат только его отчёт. Скрипт сам не запускай и доступ к папке с выгрузкой не запрашивай.
+ПРОМПТ ПРОВЕРКИ:
+Проверь бриф на выгрузку детализированных данных перед отправкой аналитику. Сам бриф пока не переписывай.
+
+ВВОДНАЯ ИНФОРМАЦИЯ:
+- Бриф на выгрузку приложен к сообщению
+- Задача, под которую нужны данные:
+- Дополнительная информация:
+
+ДЕЙСТВУЙ ПО ШАГАМ:
+- Сверь бриф с задачей и материалами проекта: хватит ли запрошенных данных, чтобы решить задачу, чего не хватает, что лишнее.
+- Проверь каждый лист: однозначно ли описаны поля, параметры выгрузки, уровень детализации (что считается одной строкой), поле для связи таблиц.
+- Проверь, что для каждого поля указан тип. Если для справочных полей перечислены значения, проверь их полноту и однозначность.
+- Проверь, что в блоке параметров указаны требования к формату выгрузки: Parquet/CSV, отдельный файл на каждую таблицу, без итоговых строк.
+- Если выбран CSV - проверь, что указаны кодировка, разделитель, десятичный разделитель и формат дат.
+- Проверь, что в блоке параметров есть требование не менять названия полей.
+- Проверь, что в брифе нет полей с персональными данными (ФИО, email, телефон и т.п.) и человек обозначается только ID.
+- Найди формулировки, которые аналитик может понять по-разному.
+- Итог: комментарии по листам (лист - замечание - что предлагаешь) и отдельно список вопросов ко мне.
+
+Не выдумывай факты.
+Если есть уточняющие вопросы - задай их и приступай к задаче только после моих ответов.
+Где не хватает важных данных - скажи.</textarea><div class="prompt-btns"><button class="btn-build" data-copyfrom="q6-detbriefprep">Скопировать промпт</button><button class="btn-sec" data-reset="q6-detbriefprep">Сбросить промпт</button></div></div><p><b>5. Финализировать бриф.</b> Ответьте на вопросы Claude, по возможности. При необходимости внесите правки в соответствии с его предложениями. После этого добавьте в чат финальную версию брифа, которая будет передана аналитику в работу.</p><p><b>6. Забрифовать аналитика.</b> Передайте аналитику бриф на выгрузку, проговорите все аспекты файла. Отдельно сделайте акцент на том, что тип каждого поля должен соответствовать брифу, а названия полей менять нельзя.</p><p><b>7. Проверить полученные данные.</b> Сохраните полученную выгрузку на своём компьютере в отдельную папку — не в ту, к которой у Claude есть доступ. Детализированную выгрузку в чат загружать нельзя. Попросите Claude написать проверочный скрипт на основании выгруженного отдельно набора полей:</p><textarea class="prompt-ta" id="q6-detcheck">Напиши Python-скрипт для проверки детализированной выгрузки. Саму выгрузку ты не видишь и не открываешь: я запущу скрипт у себя и загружу в чат только его отчёт. Скрипт сам не запускай и доступ к папке с выгрузкой не запрашивай.
 
 ВВОДНАЯ ИНФОРМАЦИЯ:
 - Набор полей выгрузки приложен к этому сообщению
@@ -1289,7 +1326,8 @@ function revealAnchor(card,id){ // вложенная ссылка: открыт
   chain.forEach(n=>{
     if(n.classList.contains('el')&&!n.classList.contains('open')){const hd=n.querySelector(':scope>.el-h');if(hd)hd.click();}
     if(n.classList.contains('subpanel')&&!n.classList.contains('on')){const d=n.dataset;let b=null;
-      if(d.brPanel)b=card.querySelector('[data-br="'+d.brPanel+'"]');
+      if(d.bcPanel)b=card.querySelector('[data-bc="'+d.bcPanel+'"]');
+       else if(d.brPanel)b=card.querySelector('[data-br="'+d.brPanel+'"]');
       else if(d.presPanel)b=card.querySelector('[data-pres="'+d.presPanel+'"]');
       else if(d.osPanel)b=card.querySelector('[data-os="'+d.osPanel+'"]');
       else if(d.panel){const w=n.closest('.el-b');b=w&&w.querySelector('.subtab[data-sub="'+d.panel+'"]');}
@@ -1316,11 +1354,12 @@ list.addEventListener('click',e=>{
   const st=e.target.closest('.subtab');
   if(st){const wrap=st.closest('.el-b');wrap.querySelectorAll('.subtab').forEach(b=>b.classList.remove('on'));st.classList.add('on');wrap.querySelectorAll('.subpanel').forEach(p=>p.classList.toggle('on',p.dataset.panel===st.dataset.sub));return;}
   const osb=e.target.closest('[data-os]');if(osb){const ov=osb.dataset.os;document.querySelectorAll('[data-os]').forEach(x=>x.classList.toggle('on',x.dataset.os===ov));document.querySelectorAll('[data-os-panel]').forEach(p=>p.classList.toggle('on',p.dataset.osPanel===ov));return;}
+  const bcb=e.target.closest('[data-bc]');if(bcb){const v=bcb.dataset.bc;document.querySelectorAll('[data-bc]').forEach(x=>x.classList.toggle('on',x.dataset.bc===v));document.querySelectorAll('[data-bc-panel]').forEach(p=>p.classList.toggle('on',p.dataset.bcPanel===v));return;}
   const brb=e.target.closest('[data-br]');if(brb){const bv=brb.dataset.br;document.querySelectorAll('[data-br]').forEach(x=>x.classList.toggle('on',x.dataset.br===bv));document.querySelectorAll('[data-br-panel]').forEach(p=>p.classList.toggle('on',p.dataset.brPanel===bv));return;}
   const prb=e.target.closest('[data-pres]');if(prb){const pv=prb.dataset.pres;document.querySelectorAll('[data-pres]').forEach(x=>x.classList.toggle('on',x.dataset.pres===pv));document.querySelectorAll('[data-pres-panel]').forEach(p=>p.classList.toggle('on',p.dataset.presPanel===pv));return;}
   // копировать промпт из блока
   const cf=e.target.closest('[data-copyfrom]');
-  if(cf){const el=document.getElementById(cf.dataset.copyfrom);if(el){let t=el.tagName==='TEXTAREA'?el.value:el.textContent;const ap=cf.dataset.append&&document.getElementById(cf.dataset.append);if(ap)t=t.replace(/\s+$/,'')+'\n'+ap.value;copyText(t,'Промпт скопирован');}return;}
+  if(cf){const el=document.getElementById(cf.dataset.copyfrom);if(el)copyText(el.tagName==='TEXTAREA'?el.value:el.textContent,'Промпт скопирован');return;}
   const cpb=e.target.closest('.cb-copy');if(cpb){const bk=cpb.closest('.codeblock');const cl=bk.cloneNode(true);const b2=cl.querySelector('.cb-copy');if(b2)b2.remove();copyText(cl.textContent,'Скопировано');return;}
   const rb=e.target.closest('[data-reset]');
   if(rb){const ta=document.getElementById(rb.dataset.reset);if(ta)askConfirm('Сбросить промпт к тексту по умолчанию? Ваши правки будут потеряны.',()=>{ta.value=ta._default;autoGrow(ta);savePrompt(ta);});return;}
